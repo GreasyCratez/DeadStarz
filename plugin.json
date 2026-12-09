@@ -1,0 +1,28 @@
+{
+  "name": "Dead Starz",
+  "manufacturer": "GreasyCratez",
+  "version": "0.1.1",
+  "format": "vst2",
+  "kind": "effect",
+  "uid": "DdSt",
+  "numInputs": 2,
+  "numOutputs": 2,
+  "category": "Effect",
+  "shortName": "DEAD STARZ",
+  "knobs": [
+    { "parameter": 7, "label": "Decay" },
+    { "parameter": 1, "label": "Filter" },
+    { "parameter": 8, "label": "Mix" }
+  ],
+  "shiftKnobs": [
+    { "parameter": 2, "label": "Pitch 1" },
+    { "parameter": 3, "label": "Pitch 2" },
+    { "parameter": 4, "label": "Crush" }
+  ],
+  "file32": "VST/dead-starz-arm32.so",
+  "file64": "VST/dead-starz-arm64.so",
+  "description": "A stereo pad reverb with a pitch shifter inside each side of the tank, lag, multiply, crush, filter and spread, in the style of the Dark Star V3 pedal. Every control sits on the pedal's own MIDI CC values.",
+  "author": "GreasyCratez",
+  "url": "",
+  "license": "MIT"
+}

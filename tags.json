@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "dead-starz",
+  "kind": "effect",
+  "style": "reverb",
+  "family": "Verb",
+  "tags": ["pitch-shifter", "ambient", "shimmer", "bitcrusher", "pedal-style", "circuit-bent"],
+  "clap": ["audio-effect", "reverb", "pitch-shifter", "stereo"],
+  "vst3": "Fx|Reverb"
+}
