@@ -51,7 +51,6 @@ import bent_spec   # noqa: E402
 FONT_SEMI = os.path.join(HERE, "fonts", "BarlowSemiCondensed-SemiBold.ttf")
 FONT_MED = os.path.join(HERE, "fonts", "BarlowSemiCondensed-Medium.ttf")
 FONT_RYE = os.path.join(HERE, "fonts", "Rye-Regular.ttf")                 # OFL (Rye, Sorkin Type): the western display letter
-FONT_SIGN = os.path.join(HERE, "fonts", "SedgwickAveDisplay-Regular.ttf")  # OFL: our GreasyCratez signature
 
 # ------------------------------------------------------------------------------------------------------------------
 # Parameters: a mirror of src/ds_params.h (checked against build/params.json)
@@ -1212,15 +1211,15 @@ def draw_face(im, widgets, art):
             print_text(im, xy, text, fnt, BEAM_INK, track=1.2 if len(text) > 1 else 0)
     wx, wy = WORDMARK
     print_text(im, (wx, wy), "DEAD STARZ", font(FONT_RYE, 25), C_PALE, track=2.5, outline=INK, ow=2, shadow=(INK, (2, 3)))
-    sig = font(FONT_SIGN, 21)
-    sw_ = text_width("GreasyCratez", sig, 0.4)
+    sig = font(FONT_SEMI, 16)
+    sw_ = text_width("GREASYCRATEZ", sig, 1.6)
     cs = 17
     sx0 = wx - (sw_ + cs + 8) / 2
     kk = 4
     ic = Image.new("RGBA", (30 * kk, 30 * kk), (0, 0, 0, 0))
     draw_crate(ImageDraw.Draw(ic), 15, 15, cs, rgba(PRINT), k=kk)
     im.alpha_composite(downsample(ic, 30, 30), (int(sx0 - 6), wy + 29 - 17))
-    print_text(im, (sx0 + cs + 8, wy + 30), "GreasyCratez", sig, PRINT, track=0.4, anchor="lm")
+    print_text(im, (sx0 + cs + 8, wy + 30), "GREASYCRATEZ", sig, PRINT, track=1.6, anchor="lm")
 
 
 def draw_outboard(im, active, widgets):
@@ -1277,7 +1276,7 @@ def draw_outboard(im, active, widgets):
     print_text(im, (ex, 346), "AUX FUNCTION", cap, PRINT, track=1.6)
     print_text(im, (ex, 430), "ROUTING", cap, PRINT, track=1.6)
     print_text(im, (fx, 210), "EXPRESSION TARGET", cap, PRINT, track=1.6)
-    # the crate constellation (ours): seven stars joined into a record crate, the signature and the tag line
+    # the crate constellation (ours): seven stars joined into a record crate, GREASYCRATEZ and the tag line
     ccx, ccy = fx, 424
     pts = [(-46, -6), (38, -16), (50, 22), (-34, 32), (-46, -6), (-30, -30), (52, -40), (38, -16)]
     pts = [(ccx + px_, ccy + py_) for px_, py_ in pts]
@@ -1288,7 +1287,7 @@ def draw_outboard(im, active, widgets):
         d.polygon([(px_, py_ - q * 1.7), (px_ + q * 0.45, py_ - q * 0.45), (px_ + q * 1.7, py_), (px_ + q * 0.45, py_ + q * 0.45),
                    (px_, py_ + q * 1.7), (px_ - q * 0.45, py_ + q * 0.45), (px_ - q * 1.7, py_), (px_ - q * 0.45, py_ - q * 0.45)],
                   fill=rgba(C_WHITE, 240))
-    print_text(im, (ccx, ccy + 60), "GreasyCratez", font(FONT_SIGN, 26), C_PALE, track=0.5)
+    print_text(im, (ccx, ccy + 58), "GREASYCRATEZ", font(FONT_SEMI, 22), C_PALE, track=2.4)
     print_text(im, (ccx, ccy + 86), "CRATE-DUG FILTH  •  MADE FOR MPC", font(FONT_SEMI, 15), PRINT, track=1.6, alpha=215)
     note = font(FONT_MED, 16)
     for i, t in enumerate(("On the pedal AUX is a gesture: tap it for the chosen job,", "hold PRESETS for 5 s to save. Here they are controls.",
