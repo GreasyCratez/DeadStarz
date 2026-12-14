@@ -51,7 +51,6 @@ import bent_spec   # noqa: E402
 FONT_SEMI = os.path.join(HERE, "fonts", "BarlowSemiCondensed-SemiBold.ttf")
 FONT_MED = os.path.join(HERE, "fonts", "BarlowSemiCondensed-Medium.ttf")
 FONT_RYE = os.path.join(HERE, "fonts", "Rye-Regular.ttf")                 # OFL (Rye, Sorkin Type): the western display letter
-FONT_SIGN = os.path.join(HERE, "fonts", "SedgwickAveDisplay-Regular.ttf")  # OFL: our GreasyCratez signature
 
 # ------------------------------------------------------------------------------------------------------------------
 # Parameters: a mirror of src/ds_params.h (checked against build/params.json)
@@ -181,6 +180,40 @@ def print_text(im, xy, text, fnt, fill, track=1.2, anchor="mm", outline=None, ow
         comp(mc.filter(ImageFilter.MaxFilter(2 * ow + 1)).filter(ImageFilter.GaussianBlur(0.5)).point(lambda v: min(255, int(v * 1.5))),
              outline)
     comp(mc, fill, alpha)
+
+
+_GREASY = None
+
+
+def greasy_alpha(w=None, h=None):
+    """The Greasy.wtf logo (dripping Greasy script and the .wtf crate) as an L mask, w pixels wide or h tall. It comes
+    from greasy_wtf.png beside this file, so the panel shows through the crate's lattice."""
+    global _GREASY
+    if _GREASY is None:
+        _GREASY = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "greasy_wtf.png")).convert("L")
+    if h is None:
+        h = w * _GREASY.height / _GREASY.width
+    h = max(1, int(round(h)))
+    w = max(1, int(round(_GREASY.width * h / _GREASY.height)))
+    return _GREASY.resize((w, h), Image.LANCZOS)
+
+
+def greasy_mark(im, x, y, h, col, a=255, anchor="lt"):
+    """Our mark, the Greasy.wtf logo, h pixels tall in one ink col, laid on im (RGB or RGBA). anchor is two letters,
+    l/m/r then t/m/b, for the point x, y. Returns the box it took (x0, y0, w, h)."""
+    m = greasy_alpha(h=h)
+    w, h = m.size
+    if a < 255:
+        m = m.point(lambda v: v * a // 255)
+    x0 = int(round(x - {"l": 0, "m": w / 2, "r": w}[anchor[0]]))
+    y0 = int(round(y - {"t": 0, "m": h / 2, "b": h}[anchor[1]]))
+    if im.mode == "RGBA":
+        lay = Image.new("RGBA", (w, h), tuple(col[:3]) + (0,))
+        lay.putalpha(m)
+        im.alpha_composite(lay, (x0, y0))
+    else:
+        im.paste(tuple(col[:3]), (x0, y0, x0 + w, y0 + h), m)
+    return x0, y0, w, h
 
 
 def downsample(im, w, h):
@@ -1212,15 +1245,7 @@ def draw_face(im, widgets, art):
             print_text(im, xy, text, fnt, BEAM_INK, track=1.2 if len(text) > 1 else 0)
     wx, wy = WORDMARK
     print_text(im, (wx, wy), "DEAD STARZ", font(FONT_RYE, 25), C_PALE, track=2.5, outline=INK, ow=2, shadow=(INK, (2, 3)))
-    sig = font(FONT_SIGN, 21)
-    sw_ = text_width("GreasyCratez", sig, 0.4)
-    cs = 17
-    sx0 = wx - (sw_ + cs + 8) / 2
-    kk = 4
-    ic = Image.new("RGBA", (30 * kk, 30 * kk), (0, 0, 0, 0))
-    draw_crate(ImageDraw.Draw(ic), 15, 15, cs, rgba(PRINT), k=kk)
-    im.alpha_composite(downsample(ic, 30, 30), (int(sx0 - 6), wy + 29 - 17))
-    print_text(im, (sx0 + cs + 8, wy + 30), "GreasyCratez", sig, PRINT, track=0.4, anchor="lm")
+    greasy_mark(im, wx, wy + 32, 30, PRINT, anchor="mm")    # our Greasy.wtf logo under the name
 
 
 def draw_outboard(im, active, widgets):
@@ -1277,7 +1302,7 @@ def draw_outboard(im, active, widgets):
     print_text(im, (ex, 346), "AUX FUNCTION", cap, PRINT, track=1.6)
     print_text(im, (ex, 430), "ROUTING", cap, PRINT, track=1.6)
     print_text(im, (fx, 210), "EXPRESSION TARGET", cap, PRINT, track=1.6)
-    # the crate constellation (ours): seven stars joined into a record crate, the signature and the tag line
+    # the crate constellation (ours): seven stars joined into a record crate, our Greasy.wtf logo and the tag line
     ccx, ccy = fx, 424
     pts = [(-46, -6), (38, -16), (50, 22), (-34, 32), (-46, -6), (-30, -30), (52, -40), (38, -16)]
     pts = [(ccx + px_, ccy + py_) for px_, py_ in pts]
@@ -1288,7 +1313,8 @@ def draw_outboard(im, active, widgets):
         d.polygon([(px_, py_ - q * 1.7), (px_ + q * 0.45, py_ - q * 0.45), (px_ + q * 1.7, py_), (px_ + q * 0.45, py_ + q * 0.45),
                    (px_, py_ + q * 1.7), (px_ - q * 0.45, py_ + q * 0.45), (px_ - q * 1.7, py_), (px_ - q * 0.45, py_ - q * 0.45)],
                   fill=rgba(C_WHITE, 240))
-    print_text(im, (ccx, ccy + 60), "GreasyCratez", font(FONT_SIGN, 26), C_PALE, track=0.5)
+    greasy_mark(im, ccx, ccy + 60, 32, C_PALE, anchor="mm")
+    d = ImageDraw.Draw(im, "RGBA")
     print_text(im, (ccx, ccy + 86), "CRATE-DUG FILTH  •  MADE FOR MPC", font(FONT_SEMI, 15), PRINT, track=1.6, alpha=215)
     note = font(FONT_MED, 16)
     for i, t in enumerate(("On the pedal AUX is a gesture: tap it for the chosen job,", "hold PRESETS for 5 s to save. Here they are controls.",

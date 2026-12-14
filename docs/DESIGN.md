@@ -78,7 +78,7 @@ Skin only (version 0.1.1). Real pedal (photo) versus ours before and after, part
   with eddies, bent to run round every knob), about 1,900 tapered strokes in three blues and white in locks, black ink under
   them, sparse orbits and about 110 hand-drawn stars, diamonds, rings and spirals; the dead star is a record (grooves, track
   gaps, sheen, crate label) with a bright ring; the wedge of light carries PRESETS and three lamps.
-- Panel: OURS is a second calmer navy box with screws, far orbits, the crate constellation and signature.
+- Panel: OURS is a second calmer navy box with screws, far orbits, the crate constellation and our Greasy.wtf logo.
 
 Look-and-fix rounds (4): took over a draft (flow-field art, record star) that had never been built; (1) thinner pointers, finer
 strokes, fewer white strokes, an extra eddy behind FILTER, darker paint; (2) shorter strokes (more of them), darker top panel;
