@@ -47,9 +47,11 @@ No real-time tempo features. Expression has one toe value. Pure sine test tones 
 
 ## Look
 
-Deep navy folded-steel box with its top panel and jack nuts; seven bright-blue serrated knobs with a white pointer (four across the top, three staggered below), three small grey knobs down the left, two nickel footswitches, slab-style light-blue lettering printed on the face. The art is ours: a dead star that is a spinning record (grooves, crate label, bright ring), its light pulled into about 1,900 fine flowing strokes in three blues and white that swirl round every knob, a pale wedge of light holding PRESETS and three lamps, and a field of small stars and diamonds. The OURS panel (MORE tab) is a second, calmer navy box. The BENT page is the shared circuit-bent board.
+0.2.0: the pedal is a 3D object: a Blender model path-traced into the screen (tools/render_pedal.py; the route of Junkz, Howlz and Chirpz), a navy enamel box seen from above and a little in front, seven tall bright-blue serrated knobs with a white pointer, three small grey knobs down the left, the PRESETS button with its three lamps, two chrome footswitches (AUX, ON / OFF) with a lamp each. The print on it is our own art: a dead star that is a spinning record, its light pulled into about 1,900 fine flowing strokes in three blues and white that swirl round every knob, a pale wedge of light holding PRESETS, and a field of small stars and diamonds; the name and the Greasy.wtf mark sit under the record. The pointers, lamps, footswitches and preset lamps are live on the pedal. A navy control deck on the right carries the Q-Link columns with names and values (PEDAL: four columns; MORE: the gesture controls and a notes card). The BENT page is the shared circuit-bent board.
 
 ## Status
+
+0.2.0 (2026-12-14): skin only: the 3D pedal skin above. Q-Links.json is byte-identical to 0.1.3, sound and parameters unchanged. Built and checked offline (validator 0 errors / 0 warnings, host_sim 20 / 20); not yet seen on an MPC. The 0.1.3 flat skin is in the git history; tools/legacy_skin.py is the old skin script, kept because it draws the print.
 
 0.1.2 (2026-12-10): skin only: the status LEDs glow when on and stay dark when off, so a footswitch's state reads at a glance (`tools/led_glow.py`). Built and tested offline 2026-12-10 (validator 0 errors / 0 warnings, host_sim PASS, Q-Links unchanged), released on GitHub 2026-12-10; tested on the MPC Key 61 (MPC OS 3.10.1.12) on 2026-12-10.
 
@@ -79,6 +81,7 @@ for the skin art (licences in tools/fonts).
 
 ## Changes
 
+* **0.2.0** (2026-12-14): new 3D pedal skin with the Greasy.wtf mark; refreshed screenshot. Sound and parameters unchanged.
 * **0.1.3** (2026-12-12): Picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
 * **0.1.2** (2026-12-10): The status LED now glows when the pedal is on and stays dark when it is off, so the
   footswitch's state reads at a glance on the MPC screen. Skin only: sound, parameters and Q-Links unchanged.
