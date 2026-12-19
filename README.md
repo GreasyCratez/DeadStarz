@@ -1,5 +1,7 @@
 # Dead Starz
 
+![DeadStarz](docs/screenshots/dead-starz.png)
+
 A stereo pitch-shifting pad reverb effect for Akai MPC standalone, by GreasyCratez. Modelled on the Old Blood Noise Endeavors
 Dark Star V3 (our own code and artwork).
 
