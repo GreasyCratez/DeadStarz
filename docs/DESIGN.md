@@ -78,7 +78,7 @@ Skin only (version 0.1.1). Real pedal (photo) versus ours before and after, part
   with eddies, bent to run round every knob), about 1,900 tapered strokes in three blues and white in locks, black ink under
   them, sparse orbits and about 110 hand-drawn stars, diamonds, rings and spirals; the dead star is a record (grooves, track
   gaps, sheen, crate label) with a bright ring; the wedge of light carries PRESETS and three lamps.
-- Panel: OURS is a second calmer navy box with screws, far orbits, the crate constellation and signature.
+- Panel: OURS is a second calmer navy box with screws, far orbits, the crate constellation and our Greasy.wtf logo.
 
 Look-and-fix rounds (4): took over a draft (flow-field art, record star) that had never been built; (1) thinner pointers, finer
 strokes, fewer white strokes, an extra eddy behind FILTER, darker paint; (2) shorter strokes (more of them), darker top panel;
@@ -88,3 +88,7 @@ check of every page.
 Still different from the photo: no figure (ours is the star and record by design); the real big concentric rings behind
 FILTER are only suggested by an eddy; second knob row is directly under the first, not staggered between (one tidy Q-Link
 strip each); no real enclosure thickness on the sides; lettering is Rye, not the maker's hand-cut slab.
+
+## 3D skin, 0.2.0 (2026-12-14)
+
+Same route as Chirpz (handbook references/pedal-3d-process.md). `tools/face_geom.py` holds the positions (the 0.1.x flat layout times 0.625), `tools/face_paint.py` lays the old art (drawn by `tools/legacy_skin.py`, cached in `tools/chassis/art_layer.png`) on the box texture, `tools/render_pedal.py` (Blender) bakes `chassis/pedal.png` and `anchors.json`, `tools/make_skin.py` adds the live parts and the deck. The 0.1.3 flat tools and skins are in `briefs/DeadStarz-0.1.3-backup/`. The AUX switch has no Q-Link, so on the deck it sits in column B's third row outside the Q-Link frame. Choice parameters (Preset, Aux Function, Routing, Exp Target) are deck knobs with a menu overlay instead of rows of keys.
