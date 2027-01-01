@@ -15,6 +15,9 @@ C Pitch 2 / Multiply, D Crush / Decay / Preset / On (the AUX switch sits in B's 
 E Expression / Exp Toe / Aux Function / Routing, F MIDI Ch / Exp Target / Trails / Save; both show the same pedal.
 BENT (fnKey 2): tools/bent_board.py + tools/bent_spec.py, untouched. Q-Links.json is byte-identical to 0.1.3.
 
+0.2.1: both pedal pages lie on the butcher-block desk (tools/chassis/desk.png, tools/desk_wood.py) with wood showing
+round the deck; the pedal is at 95 %. BENT is untouched.
+
 No maker name, logo, product name or copied artwork anywhere.
 
 Usage:  make_skin.py <build/params.json> <out skins dir> [--preview <dir>] [--marker-font <path, mock-ups only>]
@@ -427,19 +430,31 @@ with open(os.path.join(CHASSIS, "anchors.json"), encoding="utf-8") as _f:
     ANCH = json.load(_f)
 FACE_S = 84                               # a face knob's film strip cell (pointer only)
 FACE_UP = 36                              # the cap's centre is this far below the cell's top
+SMALL_S, SMALL_UP = 64, 28                # the three small knobs stand closer together: smaller cells, no overlap
 
-# The deck: right of the pedal
-PX, PY, PW, PH = 546, 8, 726, 612
+MARGIN = 26                               # wood showing round the deck
+GAP = 22                                  # wood between the pedal and the deck
+
+
+def _pedal_right():
+    """The pedal's right-most solid pixel on the screen (its side jack), read off the plate."""
+    a = np.asarray(Image.open(os.path.join(CHASSIS, "pedal.png")).convert("RGBA"))[..., 3]
+    return int(np.where((a > 200).any(axis=0))[0].max())
+
+
+# The deck: right of the pedal, on the desk
+PX, PY = _pedal_right() + GAP, MARGIN
+PW, PH = W - MARGIN - PX, HT - 2 * MARGIN
 QPAD = 6
 CELL_W = 150
 VAL_W, VAL_H = 132, 24
 # PEDAL deck: four columns of up to four rows
-PCOL_X0, PCOL_PITCH = 568, 174
-P_ROWS, P_CELL_H, P_KNOB = (96, 222, 348, 474), 116, 56
+PCOL_X0, PCOL_PITCH = PX + 22, 174
+P_ROWS, P_CELL_H, P_KNOB = tuple(MARGIN + 78 + 118 * i for i in range(4)), 112, 56
 P_NAME_Y, P_VAL_Y = 72, 86
 # MORE deck: two columns of four rows, the notes card on the right
-COL_X0, COL_PITCH = 560, 178
-CARD = (930, 30, 324, 566)
+COL_X0, COL_PITCH = PX + 22, 178
+CARD = (PX + 384, PY + 22, 324, PH - 44)
 O_ROWS, O_CELL_H, O_KNOB = P_ROWS, P_CELL_H, P_KNOB
 O_NAME_Y, O_VAL_Y = P_NAME_Y, P_VAL_Y
 O_NAME_Y, O_VAL_Y = 72, 86
@@ -569,10 +584,16 @@ LAMPS = ("Aux", "On", "Pre1", "Pre2", "Pre3")
 STOMPS = ("Aux", "On")
 
 
+def face_cell(name):
+    """(cell size, cap centre below the cell's top)."""
+    return (SMALL_S, SMALL_UP) if name in SMALL_KNOBS else (FACE_S, FACE_UP)
+
+
 def face_origin(name):
     """Top left of a face knob's film strip cell on the screen."""
     c = ANCH["knobs"][name]["c"]
-    return int(round(c[0] - FACE_S / 2.0)), int(round(c[1] - FACE_UP))
+    size, up = face_cell(name)
+    return int(round(c[0] - size / 2.0)), int(round(c[1] - up))
 
 
 def face_pointer_strip(name, frames=127, sweep=300.0):
@@ -582,7 +603,8 @@ def face_pointer_strip(name, frames=127, sweep=300.0):
     c = np.array(a_["c"])
     ex, ey, ez = np.array(a_["ex"]) - c, np.array(a_["ey"]) - c, np.array(a_["ez"]) - c
     ox, oy = face_origin(name)
-    strip = Image.new("RGBA", (FACE_S, FACE_S * frames), (0, 0, 0, 0))
+    size = face_cell(name)[0]
+    strip = Image.new("RGBA", (size, size * frames), (0, 0, 0, 0))
     white = (250, 250, 246, 255)
 
     def px(rho, ang, drop=0.0):
@@ -592,7 +614,7 @@ def face_pointer_strip(name, frames=127, sweep=300.0):
     wd = (2.5 if name in SMALL_KNOBS else 3.6) * SS
     for fi in range(frames):
         ang = math.radians(-sweep / 2 + sweep * fi / (frames - 1))
-        im = Image.new("RGBA", (FACE_S * SS, FACE_S * SS), (0, 0, 0, 0))
+        im = Image.new("RGBA", (size * SS, size * SS), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         top = [px(0.14, ang), px(0.80, ang)]
         d.line(top, fill=white, width=int(wd))
@@ -605,7 +627,7 @@ def face_pointer_strip(name, frames=127, sweep=300.0):
             lay = Image.new("RGBA", im.size, (0, 0, 0, 0))
             ImageDraw.Draw(lay).line(side, fill=(214, 214, 212, al), width=int(wd * 0.9), joint="curve")
             im.alpha_composite(lay)
-        strip.paste(downsample(im, FACE_S, FACE_S), (0, fi * FACE_S))
+        strip.paste(downsample(im, size, size), (0, fi * size))
     return strip
 
 
@@ -693,7 +715,8 @@ def face_widgets():
     wg = []
     for p in FACE_KNOBS:
         x, y = face_origin(p)
-        wg.append(dict(kind="face", param=p, x=x, y=y, cw=FACE_S, ch=FACE_S, strip="face_%s.png" % slug(p)))
+        n = face_cell(p)[0]
+        wg.append(dict(kind="face", param=p, x=x, y=y, cw=n, ch=n, strip="face_%s.png" % slug(p)))
     for p in ("Aux", "On"):
         x, y, w, h, _ = lamp_box(p)
         wg.append(dict(kind="lamp", param=p, x=x, y=y, cw=w, ch=h, strip="led_%s.png" % p.lower(), frames=2))
@@ -824,19 +847,34 @@ def card_print(p, lines):
             y += 10
 
 
+def desk():
+    """Behind everything: the butcher-block desk, lit like the pedal (tools/chassis/desk.png, render_pedal.py --desk)."""
+    im = Image.open(os.path.join(CHASSIS, "desk.png")).convert("RGBA")
+    if im.size != (W, HT):
+        raise ValueError("tools/chassis/desk.png must be %dx%d" % (W, HT))
+    return im
+
+
+def lay_panel(im, pan, x, y):
+    """Lay the deck on the desk: a tight contact shadow and a wider soft one, thrown right and down like the pedal's."""
+    a = pan.getchannel("A")
+    for dx, dy, blur, alpha in ((2, 3, 2.5, 150), (7, 10, 13, 115)):
+        sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        sh.paste((18, 10, 4, alpha), (x + dx, y + dy), a)
+        im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(blur)))
+    im.alpha_composite(pan, (x, y))
+
+
 def draw_page(sub):
     """sub 0: PEDAL deck, 1: MORE deck. The same rendered pedal on the left of both."""
     plate = Image.open(os.path.join(CHASSIS, "pedal.png")).convert("RGBA")
     if plate.size != (W, HT):
         raise ValueError("tools/chassis/pedal.png must be %dx%d" % (W, HT))
-    im = plate.copy()
-    panel = deck_panel(PW, PH)
-    sh = Image.new("RGBA", (W, HT), (0, 0, 0, 0))
-    sh.paste((0, 0, 0, 190), (PX - 5, PY + 7), panel.getchannel("A"))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)))
-    im.alpha_composite(panel, (PX, PY))
+    im = desk()
+    im.alpha_composite(plate)                    # before the deck: its shadow must not dim the deck's labels
+    lay_panel(im, deck_panel(PW, PH), PX, PY)
     sc = screw(14)
-    for sx, sy in ((PX + 20, PY + 20), (PX + PW - 20, PY + 20), (PX + 20, PY + PH - 20), (PX + PW - 20, PY + PH - 20)):
+    for sx, sy in ((PX + 14, PY + 14), (PX + PW - 14, PY + 14), (PX + 14, PY + PH - 14), (PX + PW - 14, PY + PH - 14)):
         im.alpha_composite(sc, (sx - 7, sy - 7))
     deck = pedal_deck() if sub == 0 else more_deck()
     p = Print(W, HT)
@@ -848,20 +886,20 @@ def draw_page(sub):
     ncols = 4 if sub == 0 else 2
     left = (PCOL_X0 + 6) if sub == 0 else (COL_X0 + 6)
     right = (pcol_x(3) + CELL_W + 14) if sub == 0 else (COL_X0 + 2 * COL_PITCH - 8)
-    p.text((left, 44), title, 26, CREAM, track=2.0, anchor="lm", path=FONT_ARCHIVO)
-    p.text((right, 46), "Q-LINK COLUMNS", 15, CREAM_DIM, track=1.8, anchor="rm", path=FONT_SEMI)
-    p.line([(left - 6, 64), (right, 64)], width=1.2, fill=ORANGE_DEEP)
+    p.text((max(left, PX + 28), PY + 32), title, 26, CREAM, track=2.0, anchor="lm", path=FONT_ARCHIVO)
+    p.text((right - (10 if sub == 0 else 0), PY + 34), "Q-LINK COLUMNS", 15, CREAM_DIM, track=1.8, anchor="rm", path=FONT_SEMI)
+    p.line([(left - 6, PY + 47), (right, PY + 47)], width=1.2, fill=ORANGE_DEEP)
     if sub == 0:
         for c, t in enumerate(P_TITLES):
-            p.text((pcol_x(c) + CELL_W / 2, 80), t, 14, ORANGE, track=1.6, path=FONT_SEMI)
+            p.text((pcol_x(c) + CELL_W / 2, PY + 57), t, 14, ORANGE, track=1.6, path=FONT_SEMI)
         cx = pcol_x(2) + CELL_W / 2
         for i, t in enumerate(("AUX is a gesture on", "the pedal: tap it for", "the job chosen on", "MORE. Here it is a", "switch.")):
-            p.text((cx, 352 + i * 22), t, 15, CREAM_DIM, track=0.9, path=FONT_SEMI)
-        p.text((pcol_x(1) + CELL_W / 2, 484), "TWO SHIFTERS,", 15, CREAM_DIM, track=1.2, path=FONT_SEMI)
-        p.text((pcol_x(1) + CELL_W / 2, 506), "ONE PER TANK.", 15, CREAM_DIM, track=1.2, path=FONT_SEMI)
+            p.text((cx, P_ROWS[2] + 18 + i * 22), t, 15, CREAM_DIM, track=0.9, path=FONT_SEMI)
+        p.text((pcol_x(1) + CELL_W / 2, P_ROWS[3] + 10), "TWO SHIFTERS,", 15, CREAM_DIM, track=1.2, path=FONT_SEMI)
+        p.text((pcol_x(1) + CELL_W / 2, P_ROWS[3] + 32), "ONE PER TANK.", 15, CREAM_DIM, track=1.2, path=FONT_SEMI)
     else:
         for c, (t, _) in enumerate(MORE_COLS):
-            p.text((mcol_x(c) + CELL_W / 2, 79), t, 14, ORANGE, track=1.6, path=FONT_SEMI)
+            p.text((mcol_x(c) + CELL_W / 2, PY + 57), t, 14, ORANGE, track=1.6, path=FONT_SEMI)
         x0, y0, cw, ch = CARD
         shc = Image.new("RGBA", (W, HT), (0, 0, 0, 0))
         ImageDraw.Draw(shc).rounded_rectangle([x0 + 3, y0 + 6, x0 + cw + 3, y0 + ch + 6], radius=10, fill=(0, 0, 0, 150))
@@ -937,7 +975,7 @@ def build_tui():
     for name, fk, sub, widgets, bg, rects in pages:
         ch = children_for(widgets, cell_defs)
         tabs.append(obj(("version", 1), ("tabName", name), ("fnKeyIndex", fk), ("fnKeySubIndex", sub),
-                        ("componentDefinition", component_definition([], ch, bgc, bg_image=bg)),
+                        ("componentDefinition", component_definition([], ch, "ff5e4330", bg_image=bg)),
                         ("qlinkBoundsData", rects)))
     defs = list(cell_defs.items())
     defs.append(("knob overlay", overlay_component("KnobOverlay", knob_overlay_data(False), bgc)))
